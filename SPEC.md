@@ -100,10 +100,20 @@ A shallow boundary layer concentrates the grains. A deep one disperses them.
 ```
 grassWeight = grassFactor if grassFactor is not None else 0.6
 conc  = E * M * grassWeight
-modelIndex = clamp(10.0 * conc / 900.0, 0.0, 10.0)
+modelIndex = clamp(10.0 * conc / 60.0, 0.0, 10.0)
 ```
 
-`900.0` is one tuning constant, `REF_CONC`. Document it as an assumption, not a measurement.
+`60.0` is one tuning constant, `REF_CONC`. It is set so a warm, dry, breezy hour with full
+grass cover reads about 7.8. Document it as an assumption, not a measurement.
+
+Calibration check, all with `grassWeight = 1.0`:
+
+| Case | T | RH | W | BLH | Index |
+|---|---|---|---|---|---|
+| Warm dry breeze | 28 | 35 | 18 | 900 | 7.8 |
+| Cool humid night | 13 | 85 | 5 | 300 | 1.7 |
+| Hot windy afternoon | 34 | 20 | 30 | 2000 | 5.9 |
+| Warm dry, grass unknown | 28 | 35 | 18 | 900 | 4.7 |
 
 ### 5.5 Trap anchoring
 
