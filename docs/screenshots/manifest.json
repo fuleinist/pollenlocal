@@ -1,0 +1,107 @@
+{
+  "url": "http://127.0.0.1:8768",
+  "tier": "B",
+  "title": "pollenlocal — Local grass pollen nowcast",
+  "repo": "G:\\dev\\projects\\pollenlocal",
+  "gitSha": "906448f359621686ceed1a949c3a06e1e8a85891",
+  "capturedAt": "2026-11-29T19:55:53.882Z",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "tool": "playwright",
+  "httpStatus": 200,
+  "screenshots": [
+    {
+      "file": "docs/screenshots/hero-desktop.png",
+      "bytes": 140318
+    },
+    {
+      "file": "docs/screenshots/hero-mobile.png",
+      "bytes": 138904
+    }
+  ],
+  "results": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "mobile": {
+      "available": true,
+      "status": 200,
+      "overflow": false,
+      "kb": 136
+    },
+    "focus": {
+      "sampled": 6,
+      "withFocusStyle": 6,
+      "samples": [
+        {
+          "tag": "INPUT",
+          "text": "",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Check suburb",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "SUMMARY",
+          "text": "Read dial as text",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Mark done",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Skip",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "SUMMARY",
+          "text": "Hourly table (48 hours)",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      ]
+    },
+    "reducedMotion": {
+      "available": true,
+      "matches": true,
+      "infinite": 0
+    },
+    "scene": {
+      "canvasCount": 0,
+      "fallbackExists": false,
+      "fallbackVisible": false,
+      "stats": null
+    },
+    "bundleKb": {
+      "uncompressed": {
+        "js": 18,
+        "css": 8,
+        "total": 26
+      },
+      "gzip": {
+        "jsKb": 6,
+        "cssKb": 2,
+        "totalKb": 8
+      }
+    }
+  }
+}
