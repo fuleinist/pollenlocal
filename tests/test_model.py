@@ -42,6 +42,16 @@ class TestModel(unittest.TestCase):
         self.assertAlmostEqual(idx_neutral, idx_explicit, places=6)
         self.assertGreater(idx_high_grass, idx_neutral)
 
+    def test_model_index_calibration_table(self) -> None:
+        cases = [
+            ((28.0, 35.0, 0.0, 18.0, 900.0, 1.0), 7.8),
+            ((13.0, 85.0, 0.0, 5.0, 300.0, 1.0), 1.7),
+            ((34.0, 20.0, 0.0, 30.0, 2000.0, 1.0), 5.9),
+            ((28.0, 35.0, 0.0, 18.0, 900.0, None), 4.7),
+        ]
+        for args, expected in cases:
+            self.assertAlmostEqual(model_index(*args), expected, delta=0.1)
+
     def test_grain_to_index_boundaries(self) -> None:
         self.assertIs(grainToIndex, grain_to_index)
         cases = [

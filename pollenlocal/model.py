@@ -6,7 +6,7 @@ import math
 from typing import Any
 
 # Tuning assumption mapping concentration proxy to the 0-10 index scale (not a measurement).
-REF_CONC = 900.0
+REF_CONC = 60.0
 NEUTRAL_GRASS_WEIGHT = 0.6
 DECORRELATION_KM = 12.0
 MAX_TRAP_AGE_DAYS = 7.0

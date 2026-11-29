@@ -177,10 +177,14 @@ class PollenApp:
 
     def _handle_static(self, path: str) -> tuple[int, dict[str, str], bytes]:
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
+        if rel.startswith("static/"):
+            rel = rel[len("static/"):]
         root = self.static_dir.resolve()
         target = (root / rel).resolve()
         if root in target.parents and target.is_file():
             ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+            if ctype.startswith("text/"):
+                ctype = f"{ctype}; charset=utf-8"
             return 200, {"Content-Type": ctype}, target.read_bytes()
         if path in ("", "/"):
             return _json_resp(200, {"ok": True, "service": "pollenlocal", "version": __version__, "ui": "not installed"})

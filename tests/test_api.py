@@ -81,8 +81,14 @@ class TestAPI(unittest.TestCase):
             app = self._make_app(tmp)
             st_root, hdr_root, body_root = app.handle("GET", "/")
             self.assertEqual(st_root, 200)
-            self.assertEqual(hdr_root["Cache-Control"], "no-store")
-            self.assertTrue(json.loads(body_root)["ok"])
+            self.assertIn("text/html", hdr_root["Content-Type"])
+            html = body_root.decode("utf-8")
+            self.assertIn("pollenlocal", html)
+            self.assertIn("Local index", html)
+
+            st_js, hdr_js, _ = app.handle("GET", "/static/app.js")
+            self.assertEqual(st_js, 200)
+            self.assertIn("javascript", hdr_js["Content-Type"])
 
             st_h, hdr_h, body_h = app.handle("GET", "/api/health")
             self.assertEqual(st_h, 200)

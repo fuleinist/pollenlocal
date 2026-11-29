@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>pollenlocal — Local grass pollen nowcast</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <h1 class="brand">pollenlocal</h1>
+        <p class="tagline">Suburb-level grass pollen nowcast · Australia</p>
+      </div>
+      <div class="point-pill" id="point-pill" aria-live="polite">Loading point…</div>
+    </header>
+
+    <main class="bento" id="dashboard">
+      <section class="card card-hero" id="hero-card" aria-labelledby="hero-heading">
+        <div class="card-head">
+          <h2 id="hero-heading">Local index</h2>
+          <span class="meta-time" id="generated-at"></span>
+        </div>
+
+        <form class="search-form" id="search-form" role="search" autocomplete="off">
+          <label class="sr-only" for="suburb-input">Australian suburb or latitude, longitude</label>
+          <input
+            id="suburb-input"
+            name="q"
+            type="search"
+            placeholder="Suburb name or lat, lon"
+            enterkeyhint="search"
+            required
+          >
+          <button type="submit" class="btn-primary" id="search-btn">Check suburb</button>
+        </form>
+        <div class="search-feedback" id="search-feedback" role="status" aria-live="polite"></div>
+        <ul class="geo-results" id="geo-results" hidden aria-label="Matching Australian locations"></ul>
+
+        <div class="hero-error" id="hero-error" role="alert" hidden>
+          <p class="error-title">Estimate unavailable</p>
+          <p class="error-detail" id="error-detail"></p>
+          <button type="button" class="btn-secondary" id="retry-btn">Retry</button>
+        </div>
+
+        <div class="hero-body" id="hero-body">
+          <div class="dial-wrap">
+            <div class="svg-slot" id="dial-svg" aria-live="polite"></div>
+            <details class="chart-fallback">
+              <summary>Read dial as text</summary>
+              <p id="dial-fallback">Loading live estimate…</p>
+            </details>
+          </div>
+          <div class="hero-readout">
+            <div class="score-line">
+              <span class="big-score" id="score-value">—</span>
+              <span class="score-scale">/ 10</span>
+            </div>
+            <p class="band-line" id="band-text">Band —</p>
+            <div class="chip-row" id="hero-chips">
+              <span class="chip chip-neutral" id="level-chip">loading</span>
+              <span class="chip chip-neutral" id="confidence-chip">—</span>
+              <span class="chip chip-warn" id="calibration-chip">uncalibrated</span>
+            </div>
+            <p class="reason-line" id="reason-text">Fetching live weather and local inputs…</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card card-action" id="action-card" aria-labelledby="action-heading">
+        <div class="card-head">
+          <h2 id="action-heading">Today's action</h2>
+          <span class="action-stats" id="action-stats">0 XP · 0d streak</span>
+        </div>
+        <p class="action-copy" id="action-copy">Waiting for live index to suggest an exposure step.</p>
+        <p class="action-status" id="action-status" aria-live="polite"></p>
+        <div class="action-controls">
+          <button type="button" class="btn-secondary" id="done-btn">Mark done</button>
+          <button type="button" class="btn-ghost" id="skip-btn">Skip</button>
+        </div>
+      </aside>
+
+      <section class="card card-hours" id="hours-card" aria-labelledby="hours-heading">
+        <div class="card-head">
+          <h2 id="hours-heading">Next 48 hours</h2>
+          <span class="card-sub" id="hours-summary">—</span>
+        </div>
+        <div class="svg-slot" id="hours-svg"></div>
+        <details class="chart-fallback">
+          <summary>Hourly table (48 hours)</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Local time</th><th>Index</th><th>Level</th></tr>
+              </thead>
+              <tbody id="hours-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="card card-days" id="days-card" aria-labelledby="days-heading">
+        <div class="card-head">
+          <h2 id="days-heading">Seven days</h2>
+          <span class="card-sub" id="days-summary">Daily maxima</span>
+        </div>
+        <div class="svg-slot" id="days-svg"></div>
+        <ul class="days-list" id="days-list"></ul>
+        <details class="chart-fallback">
+          <summary>Seven-day table</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Max</th><th>Mean</th><th>Level</th></tr>
+              </thead>
+              <tbody id="days-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="card card-drivers" id="drivers-card" aria-labelledby="drivers-heading">
+        <div class="card-head">
+          <h2 id="drivers-heading">What is driving it</h2>
+          <span class="card-sub">Relative weights</span>
+        </div>
+        <div class="svg-slot" id="drivers-svg"></div>
+        <details class="chart-fallback">
+          <summary>Driver weights table</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Driver</th><th>Value</th><th>Weight</th></tr>
+              </thead>
+              <tbody id="drivers-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+        <ul class="drivers-list" id="drivers-list"></ul>
+        <p class="grass-note" id="grass-note"></p>
+      </section>
+
+      <section class="card card-sources" id="sources-card" aria-labelledby="sources-heading">
+        <div class="card-head">
+          <h2 id="sources-heading">Where the data came from</h2>
+          <span class="card-sub" id="trap-count-badge">Trap store: —</span>
+        </div>
+        <div class="trap-layout">
+          <div class="trap-diagram-wrap">
+            <div class="svg-slot" id="trap-svg"></div>
+            <details class="chart-fallback">
+              <summary>Trap geometry text</summary>
+              <p id="trap-fallback">—</p>
+            </details>
+          </div>
+          <div class="provenance-body">
+            <p class="trap-summary" id="trap-summary">—</p>
+            <ul class="sources-list" id="sources-list"></ul>
+          </div>
+        </div>
+        <p class="disclaimer">Model estimate only, not a measured count or medical advice.</p>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
