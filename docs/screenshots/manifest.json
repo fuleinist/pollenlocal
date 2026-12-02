@@ -1,10 +1,10 @@
 {
-  "url": "http://127.0.0.1:8768",
+  "url": "http://127.0.0.1:8765",
   "tier": "B",
   "title": "pollenlocal — Local grass pollen nowcast",
   "repo": "G:\\dev\\projects\\pollenlocal",
-  "gitSha": "906448f359621686ceed1a949c3a06e1e8a85891",
-  "capturedAt": "2026-11-29T19:55:53.882Z",
+  "gitSha": "f709fcfe219ea42b5e0e5c35501d61d4bbaaf0cc",
+  "capturedAt": "2026-12-02T19:09:30.572Z",
   "viewports": [
     "1440x900",
     "390x844"
@@ -14,11 +14,11 @@
   "screenshots": [
     {
       "file": "docs/screenshots/hero-desktop.png",
-      "bytes": 140318
+      "bytes": 171964
     },
     {
       "file": "docs/screenshots/hero-mobile.png",
-      "bytes": 138904
+      "bytes": 174735
     }
   ],
   "results": {
@@ -30,7 +30,7 @@
       "available": true,
       "status": 200,
       "overflow": false,
-      "kb": 136
+      "kb": 171
     },
     "focus": {
       "sampled": 6,
@@ -93,14 +93,14 @@
     },
     "bundleKb": {
       "uncompressed": {
-        "js": 18,
-        "css": 8,
-        "total": 26
+        "js": 19,
+        "css": 9,
+        "total": 28
       },
       "gzip": {
         "jsKb": 6,
         "cssKb": 2,
-        "totalKb": 8
+        "totalKb": 9
       }
     }
   }
