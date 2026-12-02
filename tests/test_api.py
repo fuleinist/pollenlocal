@@ -210,6 +210,24 @@ class TestAPI(unittest.TestCase):
             self.assertEqual(st_bad, 400)
             self.assertIn("count", json.loads(body_bad)["error"])
 
+    def test_estimate_includes_action_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._make_app(tmp)
+            st, _, body = app.handle(
+                "GET", "/api/estimate", "lat=-37.91482&lon=144.75089&label=Point%20Cook"
+            )
+            self.assertEqual(st, 200)
+            est = json.loads(body)
+            self.assertIn("plan", est)
+            plan = est["plan"]
+            self.assertEqual(plan["hoursScanned"], 48)
+            self.assertEqual(len(plan["items"]), 4)
+            self.assertEqual(
+                {item["key"] for item in plan["items"]},
+                {"medicine", "ventilation", "outdoor", "cleanup"},
+            )
+            self.assertTrue(plan["note"])
+
 
 if __name__ == "__main__":
     unittest.main()

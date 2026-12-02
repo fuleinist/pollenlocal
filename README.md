@@ -30,6 +30,8 @@ the next seven days, and how sure are we?
 - **Trap anchoring.** Import real trap counts and the model blends them by distance, with a
   12 km decorrelation length.
 - **48-hour hourly curve and a seven-day outlook.** Every chart has a text table fallback.
+- **48-hour hay fever action plan.** Four timed, explainable actions for medicine,
+  ventilation, outdoor time, and cleanup.
 - **Driver breakdown.** Temperature, humidity, wind, mixing layer and rain, as weights that
   sum to 1.0.
 - **Provenance card.** Each input names its source, its fetch time and its staleness.

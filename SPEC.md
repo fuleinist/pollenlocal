@@ -158,6 +158,34 @@ Text labels are always rendered next to the colour.
 8.0 - 10.0 very high
 ```
 
+### 5.8 Action plan
+
+All rules live in `pollenlocal/plan.py`. Pure functions. No I/O. Deterministic.
+`build_plan(hours)` scans up to 48 hourly rows (`hours[:48]`) and raises `ValueError` when
+fewer than 2 rows exist. Let `H24 = hours[:24]` and `peak` be the highest-index row in
+`H24` (first on a tie).
+
+1. **medicine** (`source: "ASCIA hay fever guidance"`, `endTime: null`):
+   Scheduled at `peak - 2 hours`, clamped to `hours[0]`. When `peak >= 3.0`, remind the
+   user to take hay fever medicine before the peak. Below `3.0`, report no reminder needed.
+2. **ventilation** (`source: "pollenlocal model"`):
+   Find the lowest-mean two-hour block `(i, i+1)` in `H24` where both rows have
+   `index <= 3.0`, `precipMm <= 0.05`, and `rhPct <= 80` (`endTime: +2h`). If none exists,
+   pick the first hour in `H24` with `index <= 4.0` and `precipMm <= 0.05` (`endTime: +1h`).
+   Otherwise keep windows closed at `peak` (`endTime: null`).
+3. **outdoor** (`source: "pollenlocal model"`, `endTime: +2h`):
+   Find the lowest-mean two-hour block where both rows are daylight (`07:00 <= hour < 19:00`).
+   Prefer blocks on `hours[0][:10]`, then daylight blocks in `hours[24:48]`, then all
+   two-hour blocks in `H24` (tie-break earliest). Mean `< 6.0` gives the best outdoor
+   window; mean `>= 6.0` recommends moving exercise indoors.
+4. **cleanup** (`source: "ASCIA hay fever guidance"`, `endTime: null`):
+   When outdoor mean `< 6.0`, schedule shower and change at outdoor `endTime`. Otherwise
+   schedule shower before bed at `generatedFor + "T20:00"`. Clamp the time inside the
+   scanned window.
+
+Return `generatedFor`, `hoursScanned`, the four `items` sorted by `time` ascending
+(stable), and the disclaimer `note`.
+
 ## 6. HTTP API
 
 All responses are JSON with `Cache-Control: no-store` except static assets.
@@ -203,6 +231,21 @@ The main payload.
   "grass": {"source": "unavailable", "factor": null, "weight": 0.6},
   "hours": [{"time": "2026-11-30T00:00", "index": 5.2, "level": "moderate"}],
   "days": [{"date": "2026-11-30", "max": 6.4, "mean": 4.8, "level": "high"}],
+  "plan": {
+    "generatedFor": "2026-11-30",
+    "hoursScanned": 48,
+    "items": [
+      {
+        "key": "medicine",
+        "time": "2026-11-30T07:00",
+        "endTime": null,
+        "title": "Take your hay fever medicine",
+        "detail": "Take your medicine about 2 hours before the peak at 09:00. Follow your own doctor's plan.",
+        "source": "ASCIA hay fever guidance"
+      }
+    ],
+    "note": "This plan is an environmental estimate, not medical advice. Follow your own doctor's plan."
+  },
   "sources": [
     {"name": "Open-Meteo forecast", "url": "https://open-meteo.com/", "fetchedAt": "...", "stale": false},
     {"name": "AusPollen trap store", "url": "local", "fetchedAt": null, "stale": true}
@@ -214,6 +257,9 @@ Rules:
 
 - `hours` has 48 entries, in local time, starting at the current hour.
 - `days` has 7 entries starting today.
+- `plan` contains `generatedFor`, `hoursScanned`, four timed `items` (`medicine`,
+  `ventilation`, `outdoor`, `cleanup`) sorted by `time` ascending, and a medical-disclaimer
+  `note`.
 - `drivers` has 2 to 4 entries, sorted by weight, weights sum to 1.0 over the listed set.
 - `reason` is one sentence, at most 20 words, STE100.
 - `level` and `confidence` are always text. `confidence` is `narrow`, `moderate` or `wide`.

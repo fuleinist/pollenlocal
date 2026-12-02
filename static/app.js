@@ -38,6 +38,10 @@ const saveAction = (data) => { try { localStorage.setItem(ACTION_KEY, JSON.strin
 
 function actionSuggestion(est) {
   if (!est) return "Waiting for live index to suggest an exposure step.";
+  const outdoor = est.plan && Array.isArray(est.plan.items)
+    ? est.plan.items.find((item) => item && item.key === "outdoor" && item.detail)
+    : null;
+  if (outdoor) return outdoor.detail;
   const hrs = (est.hours || []).slice(0, 24);
   const calm = hrs.reduce((a, b) => (b.index < a.index ? b : a), hrs[0] || null);
   const win = calm ? calm.time.slice(11, 16) : "early morning";
@@ -198,6 +202,39 @@ function renderTrapAndSources(est, trapsInfo) {
   }
 }
 
+function formatPlanTime(item) {
+  const start = String(item.time || "").slice(11, 16);
+  const end = item.endTime ? String(item.endTime).slice(11, 16) : "";
+  return end ? `${start}\u2013${end}` : start;
+}
+
+function renderPlan(plan) {
+  const list = $("plan-list"), note = $("plan-note"), dateEl = $("plan-date");
+  list.replaceChildren();
+  if (!plan || !Array.isArray(plan.items) || !plan.items.length) {
+    dateEl.textContent = "—";
+    list.appendChild(el("li", { class: "plan-empty muted" }, "No action plan available."));
+    note.textContent = plan && plan.note ? plan.note : "";
+    return;
+  }
+  dateEl.textContent = plan.generatedFor || "—";
+  for (const item of plan.items) {
+    const li = el("li", { class: "plan-item" });
+    const head = el("div", { class: "plan-item-head" });
+    head.append(
+      el("span", { class: "plan-time mono" }, formatPlanTime(item)),
+      el("span", { class: "chip chip-neutral" }, item.source || ""),
+    );
+    li.append(
+      head,
+      el("p", { class: "plan-title" }, item.title || ""),
+      el("p", { class: "plan-detail" }, item.detail || ""),
+    );
+    list.appendChild(li);
+  }
+  note.textContent = plan.note || "";
+}
+
 function renderEstimate(est) {
   state.estimate = est;
   $("hero-error").hidden = true;
@@ -214,6 +251,7 @@ function renderEstimate(est) {
   $("calibration-chip").textContent = est.anchored ? "trap-anchored" : "uncalibrated";
   $("reason-text").textContent = est.reason;
   renderDial(est);
+  renderPlan(est.plan);
   renderHours(est.hours || []);
   renderDays(est.days || []);
   renderDrivers(est.drivers || [], est.grass);
@@ -227,6 +265,7 @@ function renderError(message) {
   $("hero-error").hidden = false;
   $("error-detail").textContent = message;
   $("generated-at").textContent = "Failed";
+  renderPlan(null);
   renderActionCard();
 }
 
