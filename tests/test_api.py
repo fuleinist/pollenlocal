@@ -228,6 +228,29 @@ class TestAPI(unittest.TestCase):
             )
             self.assertTrue(plan["note"])
 
+    def test_estimate_includes_drying_windows(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._make_app(tmp)
+            st, _, body = app.handle(
+                "GET", "/api/estimate", "lat=-37.91482&lon=144.75089&label=Point%20Cook"
+            )
+            self.assertEqual(st, 200)
+            est = json.loads(body)
+            self.assertIn("drying", est)
+            dry = est["drying"]
+            self.assertEqual(dry["hoursChecked"], 48)
+            self.assertTrue(dry["note"])
+            self.assertIsInstance(dry["windows"], list)
+            self.assertGreaterEqual(len(dry["windows"]), 1)
+            self.assertLessEqual(len(dry["windows"]), 3)
+            for win in dry["windows"]:
+                self.assertEqual(
+                    set(win.keys()),
+                    {"start", "end", "hours", "score", "verdict", "rainMm", "pollenIndex", "reason"},
+                )
+                self.assertEqual(win["hours"], 3)
+                self.assertIn(win["verdict"], {"good", "fair", "poor"})
+
 
 if __name__ == "__main__":
     unittest.main()

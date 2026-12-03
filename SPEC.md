@@ -186,6 +186,48 @@ fewer than 2 rows exist. Let `H24 = hours[:24]` and `peak` be the highest-index 
 Return `generatedFor`, `hoursScanned`, the four `items` sorted by `time` ascending
 (stable), and the disclaimer `note`.
 
+### 5.9 Drying windows
+
+All maths in `pollenlocal/drying.py`. Pure functions. No I/O. Deterministic.
+
+Constants:
+
+```
+DRY_PRECIP_MM = 0.05
+WINDOW_HOURS = 3
+MAX_WINDOWS = 3
+GOOD_SCORE = 55
+FAIR_SCORE = 30
+DEPOSITION_WEIGHT = 0.70
+```
+
+Hourly terms:
+
+```
+temp_term = clamp((temp_c - 5.0) / 25.0, 0, 1)
+rh_term   = clamp((100.0 - rh_pct) / 70.0, 0, 1)
+wind_term = clamp(wind_kmh / 30.0, 0, 1)
+
+dry_power(temp_c, rh_pct, wind_kmh) = clamp(0.40 * temp_term + 0.30 * rh_term + 0.30 * wind_term, 0, 1)
+impaction_factor(wind_kmh)          = 0.60 + 0.40 * wind_term
+deposition(pollen_index, wind_kmh)  = clamp((clamp(pollen_index, 0, 10) / 10.0) * impaction_factor(wind_kmh), 0, 1)
+
+hour_score(temp_c, rh_pct, wind_kmh, precip_mm, pollen_index):
+  0.0 if precip_mm > DRY_PRECIP_MM
+  else 100.0 * dry_power(...) * (1.0 - DEPOSITION_WEIGHT * deposition(...))
+```
+
+Verdicts: `score >= 55` -> `"good"`, `score >= 30` -> `"fair"`, else `"poor"`.
+
+`build_windows(hours)` scans at most `hours[:48]`. If fewer than `WINDOW_HOURS` rows are
+provided, it returns `{"windows": [], "hoursChecked": len(hours), "note": NOTE}` without
+raising. For every consecutive 3-hour block with all hours having `precipMm <= DRY_PRECIP_MM`,
+the block score is the mean of its `hour_score` values rounded to the nearest integer and
+clamped to `[0, 100]`. Surviving blocks are sorted by `score` descending then `start` time
+ascending, and up to `MAX_WINDOWS` non-overlapping blocks (sharing no hour index) are
+selected greedily. Each window returns `start`, `end`, `hours`, `score`, `verdict`, `rainMm`,
+`pollenIndex`, and `reason`.
+
 ## 6. HTTP API
 
 All responses are JSON with `Cache-Control: no-store` except static assets.

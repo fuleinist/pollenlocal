@@ -93,6 +93,28 @@
         <p class="plan-note muted" id="plan-note"></p>
       </section>
 
+      <section class="card card-drying" id="drying-card" aria-labelledby="drying-heading">
+        <div class="card-head">
+          <h2 id="drying-heading">Drying windows</h2>
+          <span class="card-sub" id="drying-summary">-</span>
+        </div>
+        <ol class="drying-list" id="drying-list">
+          <li class="drying-empty muted">Waiting for live forecast to score drying windows.</li>
+        </ol>
+        <p class="drying-note muted" id="drying-note"></p>
+        <details class="chart-fallback">
+          <summary>Drying windows table</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Window</th><th>Score</th><th>Verdict</th><th>Rain mm</th><th>Pollen index</th><th>Reason</th></tr>
+              </thead>
+              <tbody id="drying-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
       <section class="card card-hours" id="hours-card" aria-labelledby="hours-heading">
         <div class="card-head">
           <h2 id="hours-heading">Next 48 hours</h2>

@@ -1,10 +1,10 @@
 {
-  "url": "http://127.0.0.1:8765",
+  "url": "http://127.0.0.1:8792",
   "tier": "B",
   "title": "pollenlocal — Local grass pollen nowcast",
   "repo": "G:\\dev\\projects\\pollenlocal",
-  "gitSha": "f709fcfe219ea42b5e0e5c35501d61d4bbaaf0cc",
-  "capturedAt": "2026-12-02T19:09:30.572Z",
+  "gitSha": "bee647f466796e8b74129c3c8bd0fcd6404835e1",
+  "capturedAt": "2026-12-03T19:07:56.815Z",
   "viewports": [
     "1440x900",
     "390x844"
@@ -14,11 +14,11 @@
   "screenshots": [
     {
       "file": "docs/screenshots/hero-desktop.png",
-      "bytes": 171964
+      "bytes": 194751
     },
     {
       "file": "docs/screenshots/hero-mobile.png",
-      "bytes": 174735
+      "bytes": 197920
     }
   ],
   "results": {
@@ -30,7 +30,7 @@
       "available": true,
       "status": 200,
       "overflow": false,
-      "kb": 171
+      "kb": 193
     },
     "focus": {
       "sampled": 6,
@@ -73,7 +73,7 @@
         },
         {
           "tag": "SUMMARY",
-          "text": "Hourly table (48 hours)",
+          "text": "Drying windows table",
           "outlineStyle": "solid",
           "outlineWidth": "2px",
           "boxShadow": "none"
@@ -93,12 +93,12 @@
     },
     "bundleKb": {
       "uncompressed": {
-        "js": 19,
-        "css": 9,
-        "total": 28
+        "js": 21,
+        "css": 10,
+        "total": 31
       },
       "gzip": {
-        "jsKb": 6,
+        "jsKb": 7,
         "cssKb": 2,
         "totalKb": 9
       }

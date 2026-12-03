@@ -6,7 +6,7 @@ One grass pollen number for your suburb, with the uncertainty shown next to it.
 
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![no dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![tests](https://img.shields.io/badge/tests-25%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-54%20passing-brightgreen)
 ![licence](https://img.shields.io/badge/licence-MIT-lightgrey)
 
 ![pollenlocal desktop view](docs/screenshots/hero-desktop.png)
@@ -32,6 +32,8 @@ the next seven days, and how sure are we?
 - **48-hour hourly curve and a seven-day outlook.** Every chart has a text table fallback.
 - **48-hour hay fever action plan.** Four timed, explainable actions for medicine,
   ventilation, outdoor time, and cleanup.
+- **48-hour washing-line drying windows.** Up to three non-overlapping 3-hour dry blocks
+  scored by drying power and wind-driven pollen deposition.
 - **Driver breakdown.** Temperature, humidity, wind, mixing layer and rain, as weights that
   sum to 1.0.
 - **Provenance card.** Each input names its source, its fetch time and its staleness.

@@ -228,6 +228,41 @@ button {
 .plan-empty { font-size: 0.84rem; padding: 4px 0; }
 .plan-note { margin: 10px 0 0; font-size: 0.78rem; }
 
+.drying-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.drying-item {
+  display: grid;
+  gap: 4px;
+  padding: 9px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  min-width: 0;
+}
+.drying-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.drying-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.drying-time { font-size: 0.82rem; font-weight: 650; color: var(--accent); }
+.drying-score { font-size: 0.84rem; font-weight: 650; }
+.drying-reason { margin: 0; font-size: 0.84rem; overflow-wrap: break-word; }
+.drying-empty { font-size: 0.84rem; padding: 4px 0; }
+.drying-note { margin: 10px 0 0; font-size: 0.78rem; }
+
 .days-list, .drivers-list, .sources-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
 .days-item, .driver-item, .source-item {
   display: flex;
@@ -279,6 +314,8 @@ th { color: var(--muted); background: var(--bg); font-weight: 600; }
   .card-action { grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; }
   .card-plan { grid-column: span 12; }
   .plan-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-drying { grid-column: span 12; }
+  .drying-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card-hours { grid-column: span 7; }
   .card-days { grid-column: span 5; }
   .card-drivers { grid-column: span 6; }

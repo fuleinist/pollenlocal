@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 
-from pollenlocal import __version__, model
+from pollenlocal import __version__, drying, model
 from pollenlocal import plan as plan_mod
 from pollenlocal.geo import validate_coords
 from pollenlocal.geocode import GeocodeClient
@@ -142,11 +142,13 @@ class PollenApp:
                 "level": h["level"],
                 "precipMm": r["precipMm"],
                 "rhPct": r["rhPct"],
+                "tempC": r["tempC"],
                 "windKmh": r["windKmh"],
             }
             for h, r in zip(hours_out, wx["hours"])
         ]
         action_plan = plan_mod.build_plan(plan_rows)
+        drying_windows = drying.build_windows(plan_rows)
         cur = wx["hours"][0]
         cur_idx, anchored = _score_row(cur, grass["factor"], trap, 0.0)
         hw = model.confidence_half_width(
@@ -170,6 +172,7 @@ class PollenApp:
             "grass": {"source": grass["source"], "factor": grass["factor"], "weight": grass["weight"]},
             "hours": hours_out, "days": model.summarize_days(day_scored),
             "plan": action_plan,
+            "drying": drying_windows,
             "sources": _build_sources(wx, grass, traps_meta["updatedAt"], anchored),
         })
 

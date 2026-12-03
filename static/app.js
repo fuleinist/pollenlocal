@@ -21,6 +21,7 @@ const addRow = (tbody, cells) => {
 };
 const levelColor = (lvl) => COLORS[lvl] || "#98abc0";
 const levelClass = (lvl) => `chip-${String(lvl || "low").replace(/\s+/g, "-")}`;
+const verdictClass = (v) => (v === "good" ? "chip-low" : v === "fair" ? "chip-warn" : "chip-high");
 const fmtUtc = (iso) => iso.replace("T", " ").replace("Z", " UTC");
 const dayKey = (offset = 0) => {
   const d = new Date();
@@ -235,6 +236,55 @@ function renderPlan(plan) {
   note.textContent = plan.note || "";
 }
 
+function formatDryingRange(win) {
+  const s = String(win.start || ""), e = String(win.end || "");
+  if (s.slice(0, 10) && s.slice(0, 10) === e.slice(0, 10)) {
+    return `${s.slice(5, 10)} ${s.slice(11, 16)}-${e.slice(11, 16)}`;
+  }
+  return `${s.slice(5, 16).replace("T", " ")} - ${e.slice(5, 16).replace("T", " ")}`;
+}
+
+function renderDrying(drying) {
+  const list = $("drying-list"), tbody = $("drying-tbody"), summary = $("drying-summary"), note = $("drying-note");
+  list.replaceChildren();
+  tbody.replaceChildren();
+  if (!drying || !Array.isArray(drying.windows)) {
+    summary.textContent = "-";
+    note.textContent = "";
+    list.appendChild(el("li", { class: "drying-empty muted" }, "No drying window data available."));
+    return;
+  }
+  const wins = drying.windows.slice(0, 3);
+  const checked = Number.isFinite(drying.hoursChecked) ? drying.hoursChecked : 0;
+  summary.textContent = wins.length ? `Top ${wins.length} of ${checked}h` : `0 windows (${checked}h checked)`;
+  note.textContent = drying.note || "";
+  if (!wins.length) {
+    list.appendChild(el("li", { class: "drying-empty muted" }, "Rain blocks every drying window in the next 48 hours."));
+    return;
+  }
+  for (const w of wins) {
+    const range = formatDryingRange(w);
+    const li = el("li", { class: "drying-item" });
+    const head = el("div", { class: "drying-item-head" });
+    const meta = el("div", { class: "drying-item-meta" });
+    meta.append(
+      el("span", { class: `chip ${verdictClass(w.verdict)}` }, w.verdict || "poor"),
+      el("span", { class: "drying-score mono" }, `${w.score}/100`),
+    );
+    head.append(el("span", { class: "drying-time mono" }, range), meta);
+    li.append(head, el("p", { class: "drying-reason" }, w.reason || ""));
+    list.appendChild(li);
+    addRow(tbody, [
+      [range, "mono"],
+      [`${w.score}/100`, "mono"],
+      [w.verdict || "", ""],
+      [Number(w.rainMm ?? 0).toFixed(2), "mono"],
+      [Number(w.pollenIndex ?? 0).toFixed(2), "mono"],
+      [w.reason || "", ""],
+    ]);
+  }
+}
+
 function renderEstimate(est) {
   state.estimate = est;
   $("hero-error").hidden = true;
@@ -252,6 +302,7 @@ function renderEstimate(est) {
   $("reason-text").textContent = est.reason;
   renderDial(est);
   renderPlan(est.plan);
+  renderDrying(est.drying);
   renderHours(est.hours || []);
   renderDays(est.days || []);
   renderDrivers(est.drivers || [], est.grass);
@@ -266,6 +317,7 @@ function renderError(message) {
   $("error-detail").textContent = message;
   $("generated-at").textContent = "Failed";
   renderPlan(null);
+  renderDrying(null);
   renderActionCard();
 }
 
